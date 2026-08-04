@@ -8,6 +8,7 @@ use resonate::prelude::*;
 /// request to the gateway. The suspension is durable: if the worker crashes
 /// while blocked, another worker recovers the workflow and continues waiting
 /// on the same promise.
+// #region workflow
 #[resonate::function]
 async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
     // Latent durable promise — no function backing it. Resolved externally.
@@ -24,6 +25,7 @@ async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
 
     Ok(format!("workflow {workflow_id} completed"))
 }
+// #endregion
 
 /// A leaf function that surfaces the callback URL.
 /// In a real system this would send an email, post to Slack, ring a webhook,

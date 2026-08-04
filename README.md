@@ -16,18 +16,22 @@ Instructions on [How to run this example](#how-to-run-the-example) are below. Th
 
 The Human-in-the-Loop example showcases how Resonate enables a function to suspend execution for an indefinite amount of time. That is, when the function awaits a latent durable promise, it pauses execution and resumes only when the promise resolves.
 
+<!-- sotto self:src/bin/worker.rs#workflow -->
+
 ```rust
 #[resonate::function]
 async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
     // Latent durable promise — no function backing it. Resolved externally.
-    let blocking_promise = ctx.promise::<bool>();
+    let blocking_promise = ctx.promise::<bool>().create()?;
     let promise_id = blocking_promise.id().await?;
 
-    // Hand the promise ID to the outside world (email, webhook, log, ...).
+    // Make the promise ID reachable from outside (email, webhook, log, ...).
     ctx.run(send_email, promise_id.clone()).await?;
+    println!("blocked, waiting on human interaction (workflow {workflow_id})");
 
     // Suspend until the promise resolves. Survives crashes.
     let _approved = blocking_promise.await?;
+    println!("unblocked, promise resolved");
 
     Ok(format!("workflow {workflow_id} completed"))
 }
@@ -45,14 +49,20 @@ With Resonate, each function invocation pairs with a promise. Each promise has a
 
 The Resonate system deduplicates based on the promise ID and will either reconnect to a PENDING execution, or return the result of the RESOLVED promise.
 
-This example showcases how this works in the gateway:
+This example showcases how this works in the gateway (`src/bin/gateway.rs`):
+
+<!-- sotto self:src/bin/gateway.rs#gateway -->
 
 ```rust
+/// Start (or reconnect to) a workflow.
+///
+/// Resonate deduplicates by promise ID: invoking with a `workflow_id` that
+/// already has a PENDING execution reconnects to it; one that has RESOLVED
+/// returns the cached result. Either way, the gateway just awaits the result.
 async fn start_workflow(
     State(state): State<AppState>,
     Json(req): Json<StartReq>,
 ) -> impl IntoResponse {
-    // Same workflow_id reconnects to a PENDING execution rather than starting a new one.
     let result: String = state
         .resonate
         .rpc(&req.workflow_id, "foo", req.workflow_id.clone())
