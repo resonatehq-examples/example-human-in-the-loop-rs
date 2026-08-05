@@ -8,6 +8,7 @@ use resonate::prelude::*;
 /// request to the gateway. The suspension is durable: if the worker crashes
 /// while blocked, another worker recovers the workflow and continues waiting
 /// on the same promise.
+// #region workflow
 #[resonate::function]
 async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
     // Latent durable promise — no function backing it. Resolved externally.
@@ -33,6 +34,7 @@ async fn send_email(promise_id: String) -> Result<()> {
     println!("CLICK TO RESOLVE: http://localhost:5001/resolve/{promise_id}");
     Ok(())
 }
+// #endregion
 
 #[tokio::main]
 async fn main() {

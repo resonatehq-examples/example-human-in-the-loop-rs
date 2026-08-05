@@ -46,6 +46,7 @@ async fn main() {
         .expect("axum server crashed");
 }
 
+// #region gateway
 /// Start (or reconnect to) a workflow.
 ///
 /// Resonate deduplicates by promise ID: invoking with a `workflow_id` that
@@ -64,6 +65,7 @@ async fn start_workflow(
 
     Json(json!({ "message": result }))
 }
+// #endregion
 
 /// Resolve the latent promise — this is what unblocks the workflow.
 ///
