@@ -4,6 +4,12 @@
   <img alt="Human-in-the-loop banner" src="./assets/banner-light.png">
 </picture>
 
+<p align="center">
+  <a href="https://resonatehq.github.io/examples-ci/">
+    <img src="https://img.shields.io/endpoint?url=https://resonatehq.github.io/examples-ci/status/example-human-in-the-loop-rs.json" alt="examples-ci status">
+  </a>
+</p>
+
 # Human-in-the-loop
 
 **Resonate Rust SDK**
@@ -35,6 +41,15 @@ async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
 
     Ok(format!("workflow {workflow_id} completed"))
 }
+
+/// A leaf function that surfaces the callback URL.
+/// In a real system this would send an email, post to Slack, ring a webhook,
+/// etc. Here we just print the URL so you can click it from your terminal.
+#[resonate::function]
+async fn send_email(promise_id: String) -> Result<()> {
+    println!("CLICK TO RESOLVE: http://localhost:5001/resolve/{promise_id}");
+    Ok(())
+}
 ```
 
 This enables a wide range of use cases where a function may depend on a human interaction or human input for it to continue.
@@ -45,11 +60,7 @@ Resonate pushes that complexity into the platform, enabling a much simpler devel
 
 ## Deduplication
 
-With Resonate, each function invocation pairs with a promise. Each promise has a unique ID in the system.
-
-The Resonate system deduplicates based on the promise ID and will either reconnect to a PENDING execution, or return the result of the RESOLVED promise.
-
-This example showcases how this works in the gateway (`src/bin/gateway.rs`):
+Every function invocation pairs with a promise, and every promise has a unique ID. The gateway leans on that: it hands Resonate the caller's `workflow_id` and awaits a result, without tracking any state of its own (`src/bin/gateway.rs`):
 
 <!-- sotto self:src/bin/gateway.rs#gateway -->
 

@@ -25,7 +25,6 @@ async fn foo(ctx: &Context, workflow_id: String) -> Result<String> {
 
     Ok(format!("workflow {workflow_id} completed"))
 }
-// #endregion
 
 /// A leaf function that surfaces the callback URL.
 /// In a real system this would send an email, post to Slack, ring a webhook,
@@ -35,6 +34,7 @@ async fn send_email(promise_id: String) -> Result<()> {
     println!("CLICK TO RESOLVE: http://localhost:5001/resolve/{promise_id}");
     Ok(())
 }
+// #endregion
 
 #[tokio::main]
 async fn main() {
